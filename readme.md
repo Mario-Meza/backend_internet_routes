@@ -1,3 +1,4 @@
+![CI](https://github.com/Mario-Meza/backend_internet_routes/actions/workflows/ci.yml/badge.svg)
 ## Run as network
 
 ### Correr aplicacion en red
