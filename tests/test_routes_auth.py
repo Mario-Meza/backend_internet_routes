@@ -5,8 +5,8 @@ import pytest
 from bson import ObjectId
 from httpx import ASGITransport, AsyncClient
 
+import core.database as database_module
 import core.security as security_module
-import routers.routes as routes_module
 from core.security import create_access_token
 from main import app
 
@@ -174,7 +174,7 @@ async def test_technician_cannot_touch_another_technicians_route(
         AsyncMock(return_value={"_id": ObjectId(TECH_A_ID), "active": True}),
     )
     monkeypatch.setattr(
-        routes_module.routes_collection,
+        database_module.routes_collection,
         "find_one",
         AsyncMock(
             return_value={
@@ -202,7 +202,7 @@ async def test_technician_cannot_cancel_own_route(
         AsyncMock(return_value={"_id": ObjectId(TECH_A_ID), "active": True}),
     )
     monkeypatch.setattr(
-        routes_module.routes_collection,
+        database_module.routes_collection,
         "find_one",
         AsyncMock(
             return_value={
@@ -244,7 +244,7 @@ async def test_get_routes_filters_by_technician_id_and_allows_all_for_admin(
         "find_one",
         AsyncMock(return_value={"_id": ObjectId(TECH_A_ID), "active": True}),
     )
-    monkeypatch.setattr(routes_module.routes_collection, "find", fake_find)
+    monkeypatch.setattr(database_module.routes_collection, "find", fake_find)
 
     tech_response = await client.get(
         "/api/v1/routes/",

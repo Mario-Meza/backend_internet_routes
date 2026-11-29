@@ -9,6 +9,7 @@ load_dotenv()
 # 2. LEER LAS VARIABLES
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
+#IP_PRIVATE_COR = os.getenv("IP_PRIVATE_COR")
 
 class Settings(BaseSettings):
 
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
-            "http://localhost:4321,http://127.0.0.1:4321,http://192.168.18.92:4321",
+            "http://localhost:4321,http://127.0.0.1:4321,http://192.168.18.94:4321",
         ).split(",")
         if origin.strip()
     ]
