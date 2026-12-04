@@ -306,6 +306,13 @@ async def update_route_status(
                 "route_detail": {"id": str(updated_route["_id"])},
             },
         )
+        await manager.notify_admins(
+            {
+                "event": "ROUTE_UPDATED",
+                "route_id": str(updated_route["_id"]),
+                "status": updated_route["status"],
+            }
+        )
 
     return serialize_route(updated_route)
 

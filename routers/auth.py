@@ -10,14 +10,12 @@ from core.security import create_access_token, verify_password
 
 router = APIRouter(tags=["Authentication"])
 
-
 def _invalid_credentials() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Usuario o contraseña incorrectos",
         headers={"WWW-Authenticate": "Bearer"},
     )
-
 
 def _check_password(plain: str, hashed: str | None) -> bool:
     """Como verify_password, pero nunca revienta con un 500.
@@ -32,8 +30,7 @@ def _check_password(plain: str, hashed: str | None) -> bool:
     except ValueError:
         return False
 
-
-# OJO: el frontend envía el login como formulario (application/x-www-form-urlencoded)
+# El frontend envía el login como formulario (application/x-www-form-urlencoded)
 # con los campos "username" y "password" (ver loginTechnician en src/services/api.ts),
 # así que se mantiene OAuth2PasswordRequestForm. Un body JSON con "email" daría 422.
 @router.post("/login")

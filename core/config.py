@@ -9,10 +9,9 @@ load_dotenv()
 # 2. LEER LAS VARIABLES
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
-#IP_PRIVATE_COR = os.getenv("IP_PRIVATE_COR")
+IP_PRIVATE_CORS = os.getenv("IP_PRIVATE_CORS")
 
 class Settings(BaseSettings):
-
     mongo_uri: str
     mongo_db_name: str
 
@@ -25,7 +24,7 @@ class Settings(BaseSettings):
         origin.strip()
         for origin in os.getenv(
             "CORS_ORIGINS",
-            "http://localhost:4321,http://127.0.0.1:4321,http://192.168.18.94:4321",
+            f"http://localhost:4321,http://127.0.0.1:4321,http://{IP_PRIVATE_CORS}:4321",
         ).split(",")
         if origin.strip()
     ]

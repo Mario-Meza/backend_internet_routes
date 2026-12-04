@@ -1,14 +1,10 @@
-
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
-
 # Ajusta estas importaciones a las rutas de tu proyecto:
 from core.config import ADMIN_EMAIL, ADMIN_PASSWORD
 from core.database import database
 from core.security import get_password_hash, require_admin, verify_password
-
 router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(require_admin)])
-
 
 # --- ESQUEMA PYDANTIC ---
 class AdminUpdate(BaseModel):
@@ -17,12 +13,10 @@ class AdminUpdate(BaseModel):
     current_password: str
     new_password: str | None = None
 
-
 # --- ENDPOINT: OBTENER PERFIL ---
 @router.get("/profile")
 async def get_profile():
     admin = await database.admins.find_one({})
-
     # Migración automática: Si no existe en BD, lo crea desde el .env
     if not admin:
         new_admin = {
@@ -38,7 +32,6 @@ async def get_profile():
         "name": admin.get("name", "Administrador Maestro"),
         "email": admin["email"]
     }
-
 
 # --- ENDPOINT: ACTUALIZAR PERFIL ---
 @router.put("/profile")

@@ -9,7 +9,6 @@ from fastapi import (
     status,
 )
 from starlette.concurrency import run_in_threadpool
-
 from core.cloudinary_config import cloudinary
 from core.database import (
     routes_collection,
@@ -28,7 +27,6 @@ router = APIRouter(
     tags=["Technicians"],
 )
 
-
 def validate_object_id(
     technician_id: str,
 ) -> ObjectId:
@@ -42,7 +40,6 @@ def validate_object_id(
 
     return ObjectId(technician_id)
 
-
 def technician_to_response(technician: dict) -> TechnicianResponse:
     return TechnicianResponse(
         id=str(technician["_id"]),
@@ -54,15 +51,9 @@ def technician_to_response(technician: dict) -> TechnicianResponse:
         photo_url=technician.get("photo_url"),
     )
 
-
 # ==========================================
 # CREAR TÉCNICO
 # ==========================================
-
-# ==========================================
-# CREAR TÉCNICO
-# ==========================================
-
 @router.post("/", response_model=TechnicianResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_admin)])
 async def create_technician(technician: TechnicianCreate):
     # 1. (Opcional) Validar si el correo ya existe
@@ -93,11 +84,9 @@ async def create_technician(technician: TechnicianCreate):
     # 6. Retornar con el formato seguro (sin exponer la contraseña)
     return technician_to_response(created_technician)
 
-
 # ==========================================
 # LISTAR TÉCNICOS
 # ==========================================
-
 @router.get("/", response_model=list[TechnicianResponse], dependencies=[Depends(get_current_user)])
 async def get_technicians():
     # SOLUCIÓN 1: Consultar la colección correcta
@@ -122,11 +111,9 @@ async def get_technicians():
 
     return technicians
 
-
 # ==========================================
 # OBTENER TÉCNICO
 # ==========================================
-
 @router.get("/{technician_id}", response_model=TechnicianResponse)
 async def get_technician(technician_id: str, current_user: dict = Depends(get_current_user)):
     # Un técnico solo puede consultar su propio expediente; el admin puede ver cualquiera
@@ -135,13 +122,11 @@ async def get_technician(technician_id: str, current_user: dict = Depends(get_cu
 
     object_id = validate_object_id(technician_id)
 
-
     technician = await technicians_collection.find_one(
         {
             "_id": object_id
         }
     )
-
 
     if not technician:
         raise HTTPException(
@@ -156,24 +141,14 @@ async def get_technician(technician_id: str, current_user: dict = Depends(get_cu
         phone=technician.get("phone"),
         active=technician.get("active", True),
         photo_url=technician.get("photo_url"),
-
         specialties=technician.get("specialties", ["General"])
     )
 
-
 # ==========================================
 # ACTUALIZAR TÉCNICO
 # ==========================================
-
-# ==========================================
-# ACTUALIZAR TÉCNICO
-# ==========================================
-
 @router.put("/{technician_id}", response_model=TechnicianResponse, dependencies=[Depends(require_admin)])
 async def update_technician(technician_id: str, technician: TechnicianUpdate):
-
-
-
     object_id = validate_object_id(
         technician_id
     )
@@ -196,7 +171,6 @@ async def update_technician(technician_id: str, technician: TechnicianUpdate):
     update_data = technician.model_dump(
         exclude_unset=True
     )
-
     if not update_data:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -208,8 +182,6 @@ async def update_technician(technician_id: str, technician: TechnicianUpdate):
         new_password = update_data.pop("password") # Sacamos el texto plano
         hashed_pw = get_password_hash(new_password) # Lo encriptamos
         update_data["hashed_password"] = hashed_pw # Lo guardamos como lo espera la BD
-
-
 
     await technicians_collection.update_one(
         {
@@ -232,18 +204,14 @@ async def update_technician(technician_id: str, technician: TechnicianUpdate):
         updated_technician
     )
 
-
 # ==========================================
 # ACTIVAR / DESACTIVAR
 # ==========================================
-
 @router.patch("/{technician_id}/active", response_model=TechnicianResponse, dependencies=[Depends(require_admin)])
 async def update_technician_active(technician_id: str, data: TechnicianActiveUpdate):
-
     object_id = validate_object_id(
         technician_id
     )
-
 
     result = await technicians_collection.update_one(
         {
@@ -256,14 +224,12 @@ async def update_technician_active(technician_id: str, data: TechnicianActiveUpd
         },
     )
 
-
     if result.matched_count == 0:
 
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Técnico no encontrado",
         )
-
 
     technician = (
         await technicians_collection.find_one(
@@ -273,16 +239,13 @@ async def update_technician_active(technician_id: str, data: TechnicianActiveUpd
         )
     )
 
-
     return technician_to_response(
         technician
     )
 
-
 # ==========================================
 # SUBIR FOTOGRAFÍA DEL TÉCNICO
 # ==========================================
-
 @router.post(
     "/{technician_id}/photo",
     response_model=TechnicianResponse,
@@ -379,11 +342,9 @@ async def upload_technician_photo(
 
     return technician_to_response(updated_technician)
 
-
 # ==========================================
 # ELIMINAR FOTOGRAFÍA DEL TÉCNICO
 # ==========================================
-
 @router.delete("/{technician_id}/photo", response_model=TechnicianResponse, dependencies=[Depends(require_admin)])
 async def delete_technician_photo(technician_id: str):
     object_id = validate_object_id(technician_id)
@@ -438,11 +399,9 @@ async def delete_technician_photo(technician_id: str):
 
     return technician_to_response(updated_technician)
 
-
 # ==========================================
 # ELIMINAR TÉCNICO
 # ==========================================
-
 @router.delete("/{technician_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_admin)])
 async def delete_technician(
     technician_id: str,
@@ -452,7 +411,6 @@ async def delete_technician(
         technician_id
     )
 
-
     technician = (
         await technicians_collection.find_one(
             {
@@ -461,9 +419,7 @@ async def delete_technician(
         )
     )
 
-
     if not technician:
-
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Técnico no encontrado",
@@ -472,11 +428,9 @@ async def delete_technician(
 
     technician_id_str = str(object_id)
 
-
-    # ==========================================
-    # COMPROBAR SI TIENE RUTAS
-    # ==========================================
-
+# ==========================================
+# COMPROBAR SI TIENE RUTAS
+# ==========================================
     route_using_technician = (
         await routes_collection.find_one(
             {
@@ -485,9 +439,7 @@ async def delete_technician(
         )
     )
 
-
     if route_using_technician:
-
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=(
@@ -496,7 +448,6 @@ async def delete_technician(
                 "Desactiva el técnico en su lugar."
             ),
         )
-
 
     await technicians_collection.delete_one(
         {

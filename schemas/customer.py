@@ -1,6 +1,5 @@
 from pydantic import BaseModel, Field
 
-
 class CustomerCreate(BaseModel):
     name: str = Field(
         min_length=2,
@@ -21,7 +20,6 @@ class CustomerCreate(BaseModel):
         default=None,
         max_length=250,
     )
-
 
 class CustomerUpdate(BaseModel):
     name: str | None = Field(
@@ -47,10 +45,8 @@ class CustomerUpdate(BaseModel):
         max_length=250,
     )
 
-
 class CustomerActiveUpdate(BaseModel):
     active: bool
-
 
 class CustomerResponse(BaseModel):
     id: str

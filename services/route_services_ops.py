@@ -87,6 +87,7 @@ async def add_route_service(route_id: str, service: RouteServiceCreate) -> Route
     return serialize_route(updated_route)
 
 
+
 async def start_service(
     route_id: str,
     service_id: str,
@@ -155,6 +156,16 @@ async def start_service(
         )
 
     updated_route = await routes_collection.find_one({"_id": route_object_id})
+
+    await manager.notify_admins(
+        {
+            "event": "ROUTE_UPDATED",
+            "route_id": str(updated_route["_id"]),
+            "service_id": service_id,
+            "status": updated_route["status"],
+        }
+    )
+
     return serialize_route(updated_route)
 
 
@@ -240,6 +251,15 @@ async def complete_service(
         )
         updated_route = await routes_collection.find_one({"_id": route_object_id})
 
+        # we can notify admins that the route is completed
+        await manager.notify_admins(
+            {
+                "event": "ROUTE_UPDATED",
+                "route_id": str(updated_route["_id"]),
+                "service_id": service_id,
+                "status": updated_route["status"],
+            }
+        )
     return serialize_route(updated_route)
 
 

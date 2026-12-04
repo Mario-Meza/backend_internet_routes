@@ -19,7 +19,6 @@ router = APIRouter(
     tags=["Routes"],
 )
 
-
 @router.post(
     "/",
     response_model=RouteResponse,
@@ -29,7 +28,6 @@ router = APIRouter(
 async def create_route(route: RouteCreate):
     return await route_service.create_route(route)
 
-
 @router.get("/{route_id}", response_model=RouteDetailResponse)
 async def get_route(
     route_id: str,
@@ -37,11 +35,9 @@ async def get_route(
 ):
     return await route_service.get_route_detail(route_id, current_user)
 
-
 @router.get("/", response_model=list[RouteResponse])
 async def get_routes(current_user: dict = Depends(get_current_user)):
     return await route_service.list_routes(current_user)
-
 
 @router.put(
     "/{route_id}",
@@ -51,7 +47,6 @@ async def get_routes(current_user: dict = Depends(get_current_user)):
 async def update_route(route_id: str, data: RouteUpdate):
     return await route_service.update_route(route_id, data)
 
-
 @router.patch("/{route_id}/status", response_model=RouteResponse)
 async def update_route_status(
     route_id: str,
@@ -59,7 +54,6 @@ async def update_route_status(
     current_user: dict = Depends(get_current_user),
 ):
     return await route_service.update_route_status(route_id, data, current_user)
-
 
 @router.delete(
     "/{route_id}",
@@ -69,7 +63,6 @@ async def update_route_status(
 async def delete_route(route_id: str):
     await route_service.delete_route(route_id)
 
-
 @router.post(
     "/{route_id}/services",
     response_model=RouteResponse,
@@ -78,7 +71,6 @@ async def delete_route(route_id: str):
 )
 async def add_route_service(route_id: str, service: RouteServiceCreate):
     return await route_services_ops.add_route_service(route_id, service)
-
 
 @router.patch(
     "/{route_id}/services/{service_id}/start",
@@ -90,7 +82,6 @@ async def start_service(
     current_user: dict = Depends(get_current_user),
 ):
     return await route_services_ops.start_service(route_id, service_id, current_user)
-
 
 @router.patch(
     "/{route_id}/services/{service_id}/complete",
@@ -109,12 +100,12 @@ async def complete_service(
         current_user,
     )
 
-
 @router.put(
     "/{route_id}/services/{service_id}",
     response_model=RouteResponse,
     dependencies=[Depends(require_admin)],
 )
+
 async def update_route_service(
     route_id: str,
     service_id: str,

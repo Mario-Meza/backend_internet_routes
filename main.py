@@ -1,14 +1,11 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect, status
-from fastapi.middleware.cors import CORSMiddleware
-
-from core.config import settings
-from core.database import technicians_collection
 from core.security import decode_access_token, verify_active_user
-from core.websockets import manager
 from routers import admin, auth, customers, routes, technicians
-
+from fastapi.middleware.cors import CORSMiddleware
+from core.database import technicians_collection
+from contextlib import asynccontextmanager
+from core.websockets import manager
+from core.config import settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -42,7 +39,6 @@ async def websocket_dashboard(
         return
 
     try:
-
         payload = decode_access_token(token)
         await verify_active_user(payload)
         token_tech_id = payload.get("id") or payload.get("_id") or payload.get("user_id")
@@ -62,3 +58,28 @@ async def websocket_dashboard(
             await websocket.receive_text()
     except WebSocketDisconnect:
         manager.disconnect(technician_id)
+
+@app.websocket("/ws/admin")
+async def websocket_admin(
+    websocket: WebSocket,
+    token: str | None = Query(default=None),
+):
+    if not token:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
+    try:
+        payload = decode_access_token(token)
+        if payload.get("role") != "admin":
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
+    except Exception:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
+    await manager.connect_admin(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect_admin(websocket)
